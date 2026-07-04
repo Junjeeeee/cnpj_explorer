@@ -1,0 +1,26 @@
+# Ambientes Virtuais
+.venv/
+__pycache__/
+*.py[cod]
+
+# Variáveis de Ambiente (CRÍTICO)
+.env
+
+# Diretório de Dados (Data Lake, Bronze, Silver, Gold, etc)
+dados/
+tmp/
+tmp_spark/
+*.csv
+*.zip
+
+# Logs e arquivos gerados pelo Spark/Hadoop
+derby.log
+metastore_db/
+spark-warehouse/
+_SUCCESS
+*.crc
+*.parquet
+*.snappy
+
+# VS Code
+.vscode/
