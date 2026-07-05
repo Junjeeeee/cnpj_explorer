@@ -14,9 +14,10 @@ DATA_LAKE_PATH = os.path.join(DATA_PATH_ROOT, "data_lake")
 BRONZE_PATH = os.path.join(DATA_PATH_ROOT, "bronze")
 
 def iniciar_spark() -> SparkSession:
-    """Inicializa o Spark com suporte ao Delta Lake."""
+    """Inicializa o Spark forçando o download do JAR do Delta Lake via Maven."""
     return SparkSession.builder \
         .appName("MineracaoReceita_Bronze") \
+        .config("spark.jars.packages", "io.delta:delta-spark_2.12:3.2.0") \
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension") \
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog") \
         .getOrCreate()
