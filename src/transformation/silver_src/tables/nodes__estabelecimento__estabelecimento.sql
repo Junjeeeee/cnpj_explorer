@@ -1,0 +1,22 @@
+SELECT 
+        origin_id,
+        node_id,
+        hash_id,
+        'estabelecimento' AS node_type,
+        CASE WHEN cnpj_ordem = '0001' THEN TRUE ELSE FALSE END AS matriz,
+        cnpj_ordem,
+        nome_fantasia,
+        situacao_cadastral,
+        data_situacao_cadastral,
+        motivo_situacao_cadastral,
+        data_inicio_atividade,
+        cnae_fiscal_principal,
+        cnae_fiscal_secundaria,
+        municipio,
+        cep,
+        telefone_1,
+        telefone_2,
+        correio_eletronico,
+        CAST('{safra_atual}-01' AS DATE) AS safra_dados,
+        current_timestamp() AS updated_at
+    FROM vw_bronze_estabelecimentos

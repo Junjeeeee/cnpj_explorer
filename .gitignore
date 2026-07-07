@@ -10,8 +10,10 @@ __pycache__/
 dados/
 tmp/
 tmp_spark/
+assets/
 *.csv
 *.zip
+old/
 
 # Logs e arquivos gerados pelo Spark/Hadoop
 derby.log

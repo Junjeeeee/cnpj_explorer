@@ -37,7 +37,11 @@ def processar_arquivo_bronze(spark: SparkSession, caminho_csv: str, caminho_dest
         df = df.withColumn("node_type", F.lit("pessoa_juridica"))
 
     elif tipo_tabela == "ESTABELE":
-        df = df.withColumn("origin_id", F.concat(F.col("cnpj_basico"), F.col("cnpj_ordem")))
+        # O CNPJ completo precisa dos 3 campos concatenados! (8 + 4 + 2 = 14)
+        df = df.withColumn(
+            "origin_id", 
+            F.concat(F.col("cnpj_basico"), F.col("cnpj_ordem"), F.col("cnpj_dv"))
+        )
         df = df.withColumn("node_type", F.lit("estabelecimento"))
 
     elif tipo_tabela == "SIMPLES":
@@ -45,11 +49,21 @@ def processar_arquivo_bronze(spark: SparkSession, caminho_csv: str, caminho_dest
         df = df.withColumn("node_type", F.lit("pessoa_juridica"))
 
     elif tipo_tabela == "SOCIO":
+        # 1. Ajuste do Identificador Base (Extraindo a raiz do CNPJ)
+        # Se for um CNPJ (14 dígitos), pegamos apenas os 8 primeiros. Caso contrário, mantemos o CPF mascarado/nome.
         df = df.withColumn(
             "origin_id",
-            F.coalesce(F.col("cnpj_cpf_socio"), F.concat(F.col("cnpj_basico"), F.col("nome_socio_razao_social")))
+            F.when(F.length(F.col("cnpj_cpf_socio")) == 14, F.substring(F.col("cnpj_cpf_socio"), 1, 8))
+             .otherwise(F.coalesce(F.col("cnpj_cpf_socio"), F.concat(F.col("cnpj_basico"), F.col("nome_socio_razao_social"))))
         )
-        df = df.withColumn("node_type", F.lit("socio"))
+        
+        # 2. Definição do Tipo de Nó
+        df = df.withColumn(
+            "node_type",
+            F.when(F.length(F.col("cnpj_cpf_socio")) == 14, F.lit("pessoa_juridica"))
+             .when(F.col("cnpj_cpf_socio").contains("***"), F.lit("pessoa_fisica"))
+             .otherwise(F.lit("pessoa_fisica"))
+        )
 
     # 4. node_id (id + type)
     df = df.withColumn("node_id", F.concat_ws("_", F.col("origin_id"), F.col("node_type")))
