@@ -28,6 +28,7 @@ def processar_arquivo_bronze(spark: SparkSession, caminho_csv: str, caminho_dest
     # Leitura do CSV (Herdando o encoding iso-8859-1 e separador ; do seu script de extração)
     df = spark.read.csv(caminho_csv, sep=";", header=True, encoding="iso-8859-1")
 
+
     # 1. inserted_at (mês da ingestão)
     df = df.withColumn("inserted_at", F.lit(mes_ingestao))
 
@@ -71,7 +72,7 @@ def processar_arquivo_bronze(spark: SparkSession, caminho_csv: str, caminho_dest
     # 5. hash_id (Criptografia para Otimização de Joins em Grafos)
     df = df.withColumn("hash_id", F.xxhash64(F.col("node_id")))
 
-    # Escrita final em formato Delta (Overwrite garante idempotência caso você rode de novo o mesmo mês)
+    # Escrita final em formato Delta (Overwrite garante idempotência caso execute de novo o mesmo mês)
     df.write \
       .format("delta") \
       .mode("overwrite") \
@@ -107,7 +108,7 @@ def executar_pipeline_bronze():
     total_tarefas = len(meses) * len(tabelas_config)
 
     # Execução com barra de progresso
-    with tqdm(total=total_tarefas, desc="Processando Camada Bronze", unit="arquivo") as pbar:
+    with tqdm(total=total_tarefas, desc="A processar Camada Bronze", unit="arquivo") as pbar:
         for mes in meses:
             pasta_mes_origem = os.path.join(DATA_LAKE_PATH, mes)
             pasta_mes_destino = os.path.join(BRONZE_PATH, mes)
@@ -119,7 +120,7 @@ def executar_pipeline_bronze():
                 nome_arquivo = f"{prefixo}_{mes}.csv"
                 caminho_csv = os.path.join(pasta_mes_origem, nome_arquivo)
 
-                # Salvando cada tabela em sua respectiva subpasta Delta dentro do mês
+                # A guardar cada tabela na sua respetiva subpasta Delta dentro do mês
                 caminho_delta = os.path.join(pasta_mes_destino, prefixo)
 
                 pbar.set_postfix({"Mês": mes, "Alvo": prefixo})

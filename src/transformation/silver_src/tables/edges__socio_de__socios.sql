@@ -53,7 +53,7 @@ SELECT
     tgt_hash_id,
     tgt_type,
     qualificacao_socio,
-    data_entrada_sociedade,
+    TO_DATE(NULLIF(data_entrada_sociedade,'00000000'),'yyMMdd') as data_entrada_sociedade,
     faixa_etaria,
     CAST('{safra_atual}-01' AS DATE) AS safra_dados,
     current_timestamp() AS updated_at

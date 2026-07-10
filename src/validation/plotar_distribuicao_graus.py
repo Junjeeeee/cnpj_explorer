@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 DATA_PATH_ROOT = os.getenv("DATA_PATH", "./dados")
-VERTICES_PATH = os.path.join(DATA_PATH_ROOT, "silver", "silver_stg", "vertices")
+VERTICES_PATH = os.path.join(DATA_PATH_ROOT, "silver", "silver_stg", "nodes")
 
 def plotar_power_law(safra: str):
     print(f"{'='*60}")

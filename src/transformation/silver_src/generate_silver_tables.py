@@ -33,14 +33,14 @@ def processar_mes_silver(spark: SparkSession, mes: str):
 
     # 2. Define a ordem de execução para respeitar dependências
     # A raiz da pessoa_juridica (empresas) DEVE existir antes do MERGE (simples) e das arestas
-    # 2. Define a ordem de execução para respeitar dependências
     arquivos_sql_ordenados = [
         "nodes__pessoa_juridica__empresas.sql",
         "nodes__pessoa_juridica__simples.sql",
         "nodes__estabelecimento__estabelecimento.sql", 
-        "nodes__pessoa_fisica__socios.sql", # <--- ADICIONE ESTA LINHA AQUI
+        "nodes__pessoa_fisica__socios.sql",
         "edges__tem_filial__estabelecimentos.sql",
         "edges__socio_de__socios.sql",
+        "edges__socio_de__meis_enriquecido.sql", # <--- SCRIPT DE ENRIQUECIMENTO ADICIONADO AQUI
         "edges__tem_email__estabelecimentos.sql",
         "edges__tem_cep__estabelecimentos.sql",
         "edges__tem_telefone__estabelecimentos.sql"
@@ -68,7 +68,7 @@ def processar_mes_silver(spark: SparkSession, mes: str):
         # Quebra o nome do arquivo para descobrir onde salvar (ex: nodes__pessoa_juridica__empresas.sql)
         partes_nome = nome_arquivo.replace(".sql", "").split("__")
         tipo_entidade = partes_nome[0] # 'nodes' ou 'edges'
-        nome_entidade = partes_nome[1] # 'pessoa_juridica', 'tem_email', etc.
+        nome_entidade = partes_nome[1] # 'pessoa_juridica', 'socio_de', etc.
         
         caminho_destino = os.path.join(SILVER_PATH, tipo_entidade, nome_entidade)
 
@@ -78,11 +78,22 @@ def processar_mes_silver(spark: SparkSession, mes: str):
         else:
             # Queries de SELECT normais geram um dataframe que precisa ser adicionado à Silver
             df_resultado = spark.sql(query)
-            df_resultado.write \
-                .format("delta") \
-                .mode("overwrite") \
-                .option("replaceWhere", f"safra_dados = '{mes}'") \
-                .save(caminho_destino)
+            
+            # 3. Lógica condicional para o Enriquecimento
+            if nome_arquivo == "edges__socio_de__meis_enriquecido.sql":
+                # Faz APPEND, pois a tabela de 'socio_de' já foi recriada (overwrite) no passo anterior
+                df_resultado.write \
+                    .format("delta") \
+                    .mode("append") \
+                    .save(caminho_destino)
+                print(f"   [Sucesso] Arestas extras anexadas a {nome_entidade} via {nome_arquivo}")
+            else:
+                # O padrão original: Overwrite na partição do mês para garantir idempotência
+                df_resultado.write \
+                    .format("delta") \
+                    .mode("overwrite") \
+                    .option("replaceWhere", f"safra_dados = '{mes}'") \
+                    .save(caminho_destino)
 
 if __name__ == "__main__":
     # Teste rápido se você rodar este arquivo diretamente (Processa apenas o primeiro mês)

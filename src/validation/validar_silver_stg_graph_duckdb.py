@@ -23,7 +23,7 @@ def validar_stg_graph(filtro_tempo: str):
     # Estrutura super enxuta do GraphFrames: apenas duas tabelas
     tabelas_grafo = {
         "VÉRTICES (NODES)": {
-            "nome_pasta": "vertices",
+            "nome_pasta": "nodes",
             "coluna_pk": "id",
             "coluna_tipo": "node_type"
         },

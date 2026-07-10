@@ -131,7 +131,7 @@ def construir_esqueleto_grafo(spark: SparkSession, mes: str):
     # Salva Vértices
     df_vertices_final.write.format("delta").mode("overwrite") \
         .option("replaceWhere", f"safra_dados = '{mes}'") \
-        .save(f"{SILVER_STG_PATH}/vertices")
+        .save(f"{SILVER_STG_PATH}/nodes")
         
     # Salva Arestas
     df_edges_final.write.format("delta").mode("overwrite") \

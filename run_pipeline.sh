@@ -17,7 +17,10 @@ echo -e "\n[2/3] 🥈 Processando a camada SILVER SRC (Resolução de Entidades)
 poetry run python src/transformation/silver_src/run_all_months.py 
 
 echo -e "\n[3/3] 🕸️  Processando a camada SILVER STG (Topologia do Grafo)..."
-poetry run python src/transformation/silver_stg/build_graph_stg.py
+poetry run python src/transformation/silver_stg/run_all_months.py 
+
+echo -e "\n[4/3] 🥇 Processando a camada GOLD..."
+poetry run python src/transformation/gold/dataset_v0.py
 
 echo -e "\n================================================================"
 echo "✅ PIPELINE CONCLUÍDO COM SUCESSO!"

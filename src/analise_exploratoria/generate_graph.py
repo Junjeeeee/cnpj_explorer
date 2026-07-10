@@ -27,7 +27,7 @@ def iniciar_spark() -> SparkSession:
 def carregar_grafo_stg(spark: SparkSession, safra: str) -> GraphFrame:
     print(f"\n⏳ Carregando o Grafo da Safra '{safra}' na memória...")
     try:
-        v = spark.read.format("delta").load(f"{SILVER_STG_PATH}/vertices").filter(col("safra_dados") == safra)
+        v = spark.read.format("delta").load(f"{SILVER_STG_PATH}/nodes").filter(col("safra_dados") == safra)
         e = spark.read.format("delta").load(f"{SILVER_STG_PATH}/edges").filter(col("safra_dados") == safra)
         return GraphFrame(v, e)
     except Exception as err:
